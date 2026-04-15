@@ -1,0 +1,106 @@
+'use client';
+
+import { useState } from 'react';
+import { Todo } from '@/types';
+
+export default function TodoItem({
+  todo,
+  onToggle,
+  onDelete,
+  onEdit,
+}: {
+  todo: Todo;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string, newText: string) => void;
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState(todo.text);
+
+  const handleSubmitEdit = () => {
+    const trimmed = editText.trim();
+    if (trimmed.length > 0) {
+      onEdit(todo.id, trimmed);
+      setIsEditing(false);
+    } else {
+      setEditText(todo.text);
+      setIsEditing(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSubmitEdit();
+    } else if (e.key === 'Escape') {
+      setEditText(todo.text);
+      setIsEditing(false);
+    }
+  };
+
+  return (
+    <li
+      className={`group flex items-center gap-3 rounded-lg border px-4 py-3 transition-all duration-200 ${
+        todo.completed
+          ? 'border-green-200 bg-green-50'
+          : 'border-gray-200 bg-white hover:border-blue-200 hover:shadow-sm'
+      }`}
+    >
+      <button
+        onClick={() => onToggle(todo.id)}
+        className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
+          todo.completed
+            ? 'border-green-500 bg-green-500 text-white'
+            : 'border-gray-300 hover:border-blue-400'
+        }`}
+        aria-label={todo.completed ? 'Mark as incomplete' : 'Mark as complete'}
+      >
+        {todo.completed && (
+          <svg
+            className="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={3}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        )}
+      </button>
+
+      {isEditing ? (
+        <input
+          type="text"
+          value={editText}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditText(e.target.value)}
+          onBlur={handleSubmitEdit}
+          onKeyDown={handleKeyDown}
+          className="flex-1 rounded border border-blue-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+          autoFocus
+        />
+      ) : (
+        <span
+          onDoubleClick={() => {
+            if (!todo.completed) {
+              setIsEditing(true);
+            }
+          }}
+          className={`flex-1 cursor-default text-sm transition-colors duration-200 ${
+            todo.completed ? 'text-gray-400 line-through' : 'text-gray-800'
+          }`}
+        >
+          {todo.text}
+        </span>
+      )}
+
+      <button
+        onClick={() => onDelete(todo.id)}
+        className="flex-shrink-0 rounded p-1 text-gray-300 opacity-0 transition-all duration-200 hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+        aria-label="Delete todo"
+      >
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </li>
+  );
+}
